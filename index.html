@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WG Aviator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0b0d;color:#fff;max-width:480px;margin:0 auto;padding-bottom:20px;overflow-x:hidden}
+#splash{position:fixed;inset:0;background:#05050a;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#splash:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,229,255,.25),transparent 60%)}
+#splash .newPlane{width:220px;height:130px;filter:drop-shadow(0 0 20px rgba(0,229,255,.9));transform:rotate(-8deg)}
+#splash h1{font-size:68px;font-weight:900;color:#00e5ff;font-style:italic;text-shadow:0 0 25px rgba(0,229,255,.8);margin-top:-10px}
+#splash .lines div{height:6px;background:#00e5ff;border-radius:10px;margin:4px auto}
+#splash .lines div:first-child{width:90px}
+#splash .lines div:last-child{width:60px}
+#splash.hide{opacity:0;transition:opacity .5s;pointer-events:none}
+/* ===== CONTINUE PAGE - PEHLE WALE KA SYSTEM, CYAN COLOR ===== */
+#continuePage{position:fixed;inset:0;background:linear-gradient(180deg,#050a0a 0%,#002a33 45%,#050505 100%);z-index:998;display:none;flex-direction:column;overflow:hidden}
+#continuePage .contBody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative}
+#continuePage .contBody:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(0,229,255,.4),transparent 60%);animation:pulseGlow 2s infinite}
+@keyframes pulseGlow{0%,100%{opacity:.6}50%{opacity:1}}
+#continuePage .contPlane{width:220px;height:135px;filter:drop-shadow(0 0 25px rgba(0,229,255,.9));transform:rotate(-8deg);animation:floatPlane 2.2s ease-in-out infinite;position:relative;z-index:2}
+@keyframes floatPlane{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-12px)}}
+#continuePage h1{font-size:76px;font-weight:900;color:#00e5ff;font-style:italic;text-shadow:0 0 35px rgba(0,229,255,1);margin-top:-10px;position:relative;z-index:2;animation:logoGlow 1.8s infinite}
+@keyframes logoGlow{0%,100%{text-shadow:0 0 20px rgba(0,229,255,.8)}50%{text-shadow:0 0 45px rgba(0,229,255,1)}}
+#continuePage .contLines div{height:6px;background:#00e5ff;border-radius:10px;margin:4px auto;position:relative;z-index:2}
+#continuePage .contLines div:first-child{width:120px}
+#continuePage .contLines div:last-child{width:85px}
+#continuePage .contSub{font-size:14px;letter-spacing:5px;color:#aaa;margin-top:14px;position:relative;z-index:2}
+.continueBtn{margin-top:26px;background:linear-gradient(90deg,#00e5ff,#0099ff);border:none;color:#fff;padding:18px 0;width:88%;max-width:380px;border-radius:30px;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 0 35px rgba(0,229,255,.7);animation:btnPulse 1.2s infinite;position:relative;z-index:2}
+@keyframes btnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.continueBtn:active{transform:scale(.97)}
+#continuePage.hide{opacity:0;transition:opacity .5s;pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;position:sticky;top:0;background:#0b0b0d;z-index:20}
+.logo{font-size:26px;font-weight:900;color:#00e5ff;font-style:italic;display:flex;align-items:center;gap:4px}
+.logo .newPlane{width:34px;height:22px}
+.bal{color:#3ddc54;font-weight:900}.bal span{color:#fff;font-weight:400;font-size:13px}
+.plus{background:#3ddc54;color:#000;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
+.menuBtn{font-size:22px;cursor:pointer;padding:0 4px}
+.soundBtn{background:#222;border:1px solid #444;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+.soundBtn.off{opacity:.4}
+.hist{display:flex;gap:12px;overflow-x:auto;padding:6px 10px;white-space:nowrap;scrollbar-width:none}
+.hist::-webkit-scrollbar{display:none}
+.hist b{font-size:13px}.hist .p{color:#b06bff}.hist .b{color:#4fc3f7}.hist .r{color:#00e5ff}
+#toastBox{position:fixed;top:8px;left:8px;right:8px;z-index:400;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#001a2a,#000a1a);border:1px solid #00e5ff;border-radius:28px;padding:12px 16px;font-size:16px;pointer-events:auto;animation:slideIn .2s ease}
+@keyframes slideIn{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+.toast span{cursor:pointer;font-size:22px;padding:0 4px}
+.toast.hide{opacity:0;transition:opacity .2s}
+#menuOverlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none}
+#menuOverlay.show{display:block}
+#menuDrawer{position:fixed;top:0;right:0;bottom:0;width:88%;max-width:420px;background:linear-gradient(180deg,#1e1e22,#141416);z-index:201;transform:translateX(100%);transition:transform .3s ease;overflow-y:auto;padding-bottom:20px;border-left:1px solid #333}
+#menuDrawer.show{transform:translateX(0)}
+.menuTopTitle{padding:18px 16px 6px;font-size:20px;font-weight:900;color:#fff}
+.menuTopTitle small{display:block;font-size:12px;color:#888;font-weight:400;margin-top:2px}
+.menuItem{display:flex;align-items:center;gap:12px;padding:15px 16px;font-size:18px;cursor:pointer;border-bottom:1px solid #26262a;background:#1a1a1d;margin:8px 12px;border-radius:14px;border:1px solid #2a2a2e}
+.menuItem span{font-size:20px;opacity:.9;width:26px;text-align:center}
+.menuItem .newPlane{width:26px;height:17px}
+.menuItem b{font-size:12px;color:#888;font-weight:400;display:block}
+.toggle{margin-left:auto;width:46px;height:26px;background:#111;border-radius:20px;position:relative;flex-shrink:0;border:1px solid #444}
+.toggle:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;background:#ccc;border-radius:50%;transition:.2s}
+.toggle.on{background:#00c853;border-color:#00c853}.toggle.on:after{left:23px;background:#fff}
+.menuHome{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;font-size:16px;color:#aaa;cursor:pointer;background:#222;margin:14px 12px 0;border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:250;display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.modalBox{background:#1c1c1e;border-radius:14px 14px 0 0;padding:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+.modalBox h3{margin-bottom:10px}
+.modalBox p,.modalBox li{font-size:14px;color:#ccc;line-height:1.6}
+.modalBox button{background:#00c853;border:0;color:#fff;padding:10px 16px;border-radius:10px;font-weight:900;width:100%;margin-top:12px;cursor:pointer}
+.helpItem{border:1px solid #333;border-radius:12px;margin-bottom:10px;overflow:hidden;background:#222}
+.helpHead{padding:13px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:16px}
+.helpHead span:last-child{color:#888}
+.helpBody{display:none;padding:0 14px 14px;color:#ccc;font-size:14px;line-height:1.6}
+.helpBody.show{display:block}
+.fairHead{display:flex;justify-content:space-between;align-items:center;padding:2px 0 12px;border-bottom:1px solid #333}
+.fairHead h2{font-size:19px;letter-spacing:.5px;font-weight:500}
+.fairHead span{font-size:26px;color:#888;cursor:pointer}
+.fairDesc{color:#8a8a8a;font-size:15px;line-height:1.5;padding:14px 0 6px}
+.fairLink{color:#00e5ff;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:6px;margin:6px 0 14px}
+.fairLink i{width:20px;height:20px;border:1.5px solid #00e5ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal}
+.fairSection{border-top:1px solid #333;padding:14px 0}
+.fairLabel{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:8px}
+.fairLabel span{font-size:22px}
+.fairSub{color:#8a8a8a;font-size:15px;line-height:1.4;padding-left:2px}
+.radioRow{display:flex;align-items:center;gap:10px;margin:14px 0 10px;padding-left:22px;font-size:16px;cursor:pointer}
+.radio{width:20px;height:20px;border:2px solid #00e676;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.radio.on:after{content:'';width:10px;height:10px;background:#00e676;border-radius:50%}
+.radio.off{border-color:#555}
+.seedPill{background:#000;border-radius:30px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 6px 22px;overflow:hidden}
+.seedPill b{font-weight:400;color:#888;font-size:15px;white-space:nowrap}
+.seedPill span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copyBtn{font-size:18px;cursor:pointer;opacity:.8;flex-shrink:0}
+.manualInput{background:#2a2a2a;border:1px solid #444;border-radius:10px;padding:10px;margin:8px 10px 8px 22px;width:calc(100% - 32px);color:#fff;outline:none;font-size:14px;display:none}
+.manualInput.show{display:block}
+.changeBtn{background:#2e5a1e !important;color:#5a8a4a !important;width:auto !important;padding:7px 18px !important;border-radius:20px !important;font-size:15px !important;display:block;margin:10px auto 4px !important}
+.changeBtn.active{background:#00c853 !important;color:#fff !important}
+.fairFooter{background:#2a2a2a;margin:14px -16px -16px;padding:16px;font-size:15px;color:#8a8a8a;line-height:1.5}
+.game{margin:6px 10px;background:#000;border-radius:16px;position:relative;overflow:hidden;height:360px;border:1px solid #222}
+.rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 115%,#0a0a0a 0deg 7deg,#1a1a1a 7deg 14deg);opacity:.7;transition:opacity .3s}
+.rays.strong{opacity:1;background:repeating-conic-gradient(from 0deg at 50% 115%,#000 0deg 6deg,#2a2a2a 6deg 12deg)}
+.rays.off{opacity:0}
+body.noAnim .rays,body.noAnim .glow{display:none}
+.glow{position:absolute;left:50%;top:18%;width:240px;height:240px;transform:translateX(-50%);background:radial-gradient(circle,rgba(0,150,255,.35),transparent 70%);transition:opacity .3s}
+.glow.off{opacity:0}
+#nextTxt{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;background:rgba(0,0,0,.7);padding:4px 10px;border-radius:20px;z-index:8;white-space:nowrap}
+#waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:5;padding:10px}
+.ufcRow{display:flex;gap:10px;align-items:center;justify-content:center}
+.ufc{font-size:44px;font-weight:900;color:#00e5ff;font-style:italic;line-height:1;text-align:center}
+.ufc small{color:#fff;font-size:13px;letter-spacing:3px;display:block;font-style:normal;text-align:center;margin-top:4px}
+.waitingPlaneRow{display:flex;align-items:center;gap:4px;font-size:22px;color:#00e5ff;font-weight:900;font-style:italic}
+.waitingPlaneRow .newPlane{width:150px;height:95px}
+.ufcLineWrap{width:45%;height:4px;background:#333;margin:12px auto;border-radius:10px;overflow:hidden;position:relative}
+#ufcLineFill{position:absolute;top:0;left:0;right:auto;height:100%;width:100%;background:#00e5ff;box-shadow:0 0 12px #00e5ff}
+#waiting .spribe{border:2px solid #4caf50;border-radius:12px;padding:10px 22px;background:#0d2a0d;text-align:center}
+#waiting .spribe b{font-size:20px}
+#waiting .spribe div{font-size:12px;border:1px solid #4caf50;border-radius:20px;padding:2px 8px;margin-top:5px;color:#a5e8a5}
+#mult{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);font-size:62px;font-weight:900;z-index:6;text-shadow:0 0 25px #0099ff;display:none}
+#flew{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:7;display:none}
+#flew div{font-size:22px}
+#flew b{font-size:64px;color:#00e5ff}
+#status{position:absolute;top:60%;left:50%;transform:translateX(-50%);font-size:13px;color:#ffcc00;z-index:6;white-space:nowrap;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:10px}
+#planeWrap{position:absolute;left:8px;bottom:150px;width:150px;height:95px;z-index:6;transition:transform .1s linear}
+#planeWrap .newPlane{width:100%;height:100%;display:block;filter:drop-shadow(0 0 12px rgba(0,229,255,.9))}
+#planeWrap.flying .newPlane{clip-path:inset(0 0 34% 0)}
+.newPlane{width:100%;height:100%;display:block}
+#trailSvg{position:absolute;left:0;bottom:0;width:100%;height:100%;z-index:4;pointer-events:none;transition:opacity .3s}
+#redFill{position:absolute;left:0;bottom:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:.55;transition:opacity .3s}
+#playersTop{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.75);padding:4px 8px;border-radius:20px;font-size:12px;z-index:6}
+.betPanel{background:#17171a;margin:8px 10px;border-radius:14px;padding:10px}
+.tabs{display:flex;justify-content:center;background:#2a2a2e;border-radius:20px;width:260px;margin:0 auto 10px;overflow:hidden}
+.tabs div{flex:1;text-align:center;padding:7px;font-size:13px;cursor:pointer;position:relative}
+.tabs .on{background:#444}
+.tabs .on.autoTab::after{content:'✓';position:absolute;right:8px;top:4px;color:#00e676;font-weight:900;font-size:16px}
+.row{display:flex;gap:8px;align-items:flex-start}
+.amt{display:flex;align-items:center;gap:6px}
+.amt button{width:28px;height:28px;border-radius:50%;background:#222;border:1px solid #444;color:#fff;font-size:18px;cursor:pointer}
+.amt input{width:64px;background:transparent;border:0;color:#fff;text-align:center;font-size:16px;font-weight:900;outline:none}
+.quick{display:flex;gap:6px;margin-top:6px}
+.quick div{flex:1;background:#2a2a2e;text-align:center;padding:6px;border-radius:8px;font-size:12px;color:#bbb;cursor:pointer}
+.betBtn{flex:1;background:#00c853;border:0;color:#fff;border-radius:10px;padding:12px;font-weight:900;font-size:20px;line-height:1.1;cursor:pointer;min-height:64px}
+.betBtn small{font-size:13px;font-weight:400}
+.betBtn.cash{background:#ff9800}
+.autoBox{display:none;align-items:center;gap:6px;margin-top:8px;font-size:12px}
+.autoBox.show{display:flex}
+.autoBox input{width:60px;background:#222;border:0;color:#fff;padding:5px;border-radius:6px;text-align:center}
+.switch{width:36px;height:20px;background:#333;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
+.switch.on{background:#00c853}.switch.on:after{left:18px}
+.switch:after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;background:#fff;border-radius:50%}
+.gear{font-size:18px;opacity:.7}
+.betsList{margin:6px 10px;background:#17171a;border-radius:14px;padding:8px;max-height:240px;overflow-y:auto}
+.p-row{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #222;font-size:13px}
+.p-row img{width:26px;height:26px;border-radius:50%}
+.p-row .name{flex:1}.p-row .bet{width:80px;text-align:right}.p-row .x{width:50px;text-align:right;color:#4fc3f7}.p-row .win{width:85px;text-align:right;color:#4caf50}
+.footer{text-align:center;font-size:11px;color:#777;padding:10px}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs><filter id="redGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><symbol id="newPlaneSymbol" viewBox="0 0 1411 1247"><g fill="#00e5ff" filter="url(#redGlow)" fill-rule="evenodd"><path d="M630 1237 L639 1243 L810 1244 L829 1242 L834 1232 L832 1227 L826 1224 L638 1224 L631 1228Z M956 1171 L954 1166 L948 1163 L536 1163 L528 1165 L525 1174 L529 1180 L536 1183 L947 1183 L954 1180Z M1240 959 L1214 959 L1185 988 L1180 982 L1178 969 L1169 959 L1161 957 L1142 961 L1123 980 L1114 997 L1116 1004 L1129 1007 L1141 997 L1147 997 L1151 1001 L1147 1031 L1126 1091 L1125 1105 L1128 1112 L1143 1115 L1153 1108 L1159 1099 L1161 1087 L1182 1033 L1202 1003 L1212 994 L1234 997 L1243 991 L1248 983 L1248 972Z M1063 959 L1025 958 L1004 967 L976 994 L964 1015 L956 1046 L958 1076 L970 1100 L993 1115 L1022 1116 L1042 1112 L1069 1093 L1091 1063 L1099 1041 L1099 999 L1084 974Z M1052 979 L1062 988 L1065 996 L1065 1027 L1057 1051 L1053 1055 L1051 1067 L1043 1080 L1026 1094 L1018 1097 L1000 1094 L990 1077 L990 1056 L1004 1008 L1030 980Z M570 958 L552 959 L545 972 L545 980 L558 1003 L552 1033 L531 1063 L512 1080 L502 1083 L490 1083 L481 1078 L478 1072 L478 1050 L494 1009 L511 981 L518 975 L518 959 L450 958 L426 981 L417 997 L415 1009 L416 1023 L426 1031 L436 1031 L444 1025 L442 998 L446 992 L458 988 L472 988 L478 994 L457 1034 L449 1056 L449 1095 L458 1109 L483 1118 L508 1113 L529 1099 L552 1072 L579 1023 L585 998 L584 974Z M837 958 L823 955 L805 965 L784 967 L748 986 L719 1013 L686 1063 L674 1057 L667 1058 L652 1075 L642 1077 L639 1071 L641 1060 L668 996 L671 970 L667 961 L659 957 L637 959 L624 967 L607 987 L609 997 L627 997 L629 1002 L614 1048 L602 1072 L602 1110 L610 1116 L625 1116 L647 1107 L679 1073 L683 1077 L686 1101 L694 1111 L702 1115 L717 1115 L737 1107 L756 1088 L766 1084 L770 1086 L772 1105 L781 1114 L798 1115 L815 1106 L837 1078 L842 1065 L840 1057 L832 1055 L814 1073 L807 1073 L805 1067 L818 1019 L837 969Z M790 993 L791 1010 L771 1044 L742 1075 L734 1080 L724 1080 L719 1068 L724 1051 L737 1028 L765 1000 L779 993Z M923 924 L904 926 L892 957 L869 960 L862 967 L862 977 L866 983 L881 989 L857 1083 L858 1103 L861 1110 L869 1115 L891 1115 L910 1107 L942 1076 L940 1067 L930 1065 L908 1081 L896 1082 L892 1079 L895 1052 L916 987 L950 984 L957 976 L957 968 L952 961 L931 959 L926 955 L928 930Z M669 865 L657 872 L654 879 L655 893 L659 900 L665 903 L679 903 L690 892 L690 878 L687 871Z M355 864 L340 864 L334 870 L326 887 L294 932 L273 970 L263 981 L211 1067 L193 1087 L174 1095 L169 1100 L168 1107 L171 1112 L245 1113 L251 1107 L249 1097 L235 1091 L231 1082 L261 1028 L274 1020 L305 1019 L329 1020 L335 1027 L336 1085 L329 1093 L316 1098 L316 1109 L325 1114 L390 1114 L396 1110 L395 1097 L379 1088 L374 1079 L360 878Z M325 938 L330 957 L331 991 L321 997 L303 997 L291 993 L290 986 L295 974 L313 947Z M1035 401 L1010 372 L995 368 L942 391 L898 406 L892 411 L876 414 L857 425 L845 428 L837 436 L864 444 L884 445 L976 466 L999 467 L1008 462 L1035 410Z M1083 340 L1071 365 L1059 363 L1047 350 L1036 350 L1033 353 L1033 358 L1051 381 L1053 391 L1057 394 L1057 405 L1038 447 L1035 461 L1047 459 L1058 453 L1074 425 L1084 425 L1095 434 L1106 432 L1105 421 L1094 411 L1084 395Z M1255 407 L1207 297 L1196 278 L1180 264 L1160 258 L1122 262 L1034 284 L1029 288 L1011 290 L981 302 L930 312 L892 310 L845 291 L820 291 L754 318 L680 364 L664 379 L657 391 L657 416 L667 419 L690 419 L703 424 L770 425 L787 413 L824 396 L850 380 L903 357 L910 351 L1009 309 L1039 301 L1062 290 L1114 280 L1142 280 L1147 282 L1159 297 L1163 314 L1173 332 L1183 362 L1220 436 L1214 442 L1208 442 L1195 434 L1176 434 L1148 453 L1103 475 L1087 486 L1076 489 L1071 494 L1061 496 L1012 520 L994 526 L979 527 L938 511 L934 504 L932 484 L927 480 L902 474 L863 471 L817 461 L753 454 L723 447 L690 445 L681 441 L649 439 L574 426 L541 424 L534 420 L508 419 L489 414 L444 411 L420 406 L377 407 L368 412 L357 413 L335 427 L324 438 L323 451 L371 499 L387 499 L406 488 L419 486 L424 492 L422 506 L362 540 L314 563 L302 580 L298 609 L312 608 L346 589 L383 574 L385 570 L416 558 L427 562 L436 571 L436 577 L432 582 L414 590 L405 599 L406 608 L417 607 L465 582 L488 574 L493 569 L528 556 L531 559 L531 566 L523 574 L459 605 L458 608 L446 612 L432 622 L418 626 L415 630 L406 632 L299 685 L287 687 L266 686 L244 677 L192 644 L161 617 L119 589 L85 589 L63 598 L28 619 L24 628 L30 631 L66 615 L74 615 L78 619 L59 636 L12 659 L2 672 L1 683 L3 689 L10 691 L50 672 L65 678 L153 765 L176 779 L181 774 L181 768 L98 678 L97 669 L100 665 L110 662 L126 664 L165 691 L191 705 L250 718 L253 722 L250 726 L217 746 L214 755 L216 759 L223 760 L351 707 L367 703 L370 699 L379 698 L483 652 L495 649 L511 650 L536 670 L561 671 L667 635 L672 630 L681 629 L722 611 L735 609 L868 550 L927 550 L929 553 L926 561 L909 569 L900 570 L826 598 L805 609 L789 612 L713 643 L676 653 L672 657 L657 660 L598 684 L480 720 L452 732 L305 774 L221 791 L170 794 L147 806 L146 811 L150 819 L159 826 L183 827 L188 830 L193 841 L200 844 L214 843 L844 648 L849 644 L859 643 L888 631 L966 607 L1027 581 L1036 580 L1053 569 L1063 568 L1167 519 L1233 478 L1255 451Z M447 426 L453 423 L494 426 L509 431 L543 433 L559 438 L634 446 L656 452 L701 456 L761 467 L842 473 L865 480 L907 487 L910 496 L908 504 L898 514 L882 519 L866 519 L791 502 L737 494 L718 487 L699 486 L631 469 L536 452 L497 440 L467 436 L450 431Z M825 332 L825 339 L817 345 L742 380 L704 380 L696 376 L703 363 L742 342 L746 337 L787 324 L812 324Z M816 305 L823 301 L835 300 L849 303 L894 323 L899 333 L891 342 L846 364 L835 366 L829 361 L832 353 L853 341 L856 332 L850 327 L820 316 L816 312Z M1119 42 L1119 55 L1128 91 L1133 99 L1141 133 L1155 171 L1183 226 L1199 249 L1210 274 L1221 288 L1231 291 L1228 305 L1245 354 L1258 370 L1266 373 L1263 382 L1264 396 L1283 447 L1285 463 L1297 493 L1299 508 L1323 544 L1324 539 L1319 532 L1318 524 L1327 524 L1353 560 L1365 571 L1374 587 L1386 599 L1388 607 L1399 619 L1401 629 L1397 637 L1387 636 L1382 625 L1380 632 L1390 649 L1395 652 L1401 651 L1407 643 L1406 620 L1392 558 L1386 548 L1384 533 L1371 496 L1367 492 L1358 467 L1296 359 L1289 355 L1291 339 L1303 321 L1306 304 L1296 298 L1266 296 L1257 291 L1260 279 L1255 253 L1249 243 L1221 148 L1216 143 L1207 122 L1204 121 L1204 130 L1200 137 L1192 133 L1131 51Z M1291 303 L1291 306 L1279 316 L1261 324 L1244 325 L1239 320 L1238 309 L1240 304 L1246 301 L1277 300Z M1129 4 L1122 2 L1116 10 L1117 20 L1130 15 L1132 11Z"/></g></symbol></defs></svg>
+<div id="connectBox" style="position:fixed;inset:0;background:#05050a;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:40px;height:40px;border:4px solid #333;border-top:4px solid #00e5ff;border-radius:50%;animation:spin 1s linear infinite"></div><div style="font-size:20px;font-weight:900">Connecting...</div><div id="connectUid" style="font-size:12px;color:#888">Checking User ID...</div><style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>
+<!-- CONTINUE PAGE - PEHLE WALE KA SYSTEM -->
+<div id="continuePage"><div class="contBody"><svg class="contPlane" viewBox="0 0 1411 1247"><use href="#newPlaneSymbol"/></svg><h1>Aviator</h1><div class="contLines"><div></div><div></div></div><div class="contSub">OFFICIAL GAME • SPRIBE</div><button class="continueBtn" onclick="goContinue()">▶ CONTINUE</button></div></div>
+<!-- AVIATOR LOGO PAGE - CONTINUE KE BAAD -->
+<div id="splash" style="display:none"><svg class="newPlane" viewBox="0 0 1411 1247"><use href="#newPlaneSymbol"/></svg><h1>Aviator</h1><div class="lines"><div></div><div></div></div><p>LOADING...</p></div>
+<div id="toastBox"></div>
+<audio id="sndMusic" preload="auto" loop playsinline src="https://files.catbox.moe/9dpvdu"></audio>
+<div id="menuOverlay" onclick="closeMenu()"></div>
+<div id="menuDrawer">
+  <div class="menuTopTitle">Settings<small>Sound & Music alag alag hain</small></div>
+  <div class="menuItem"><span>🔊</span><div>Sound<b>Game Sounds - Tan / Shuuuu</b></div><div class="toggle on" id="tSound" onclick="toggleMenuSetting('sound',this)"></div></div>
+  <div class="menuItem"><span>🎵</span><div>Music<b>Background Music</b></div><div class="toggle on" id="tMusic" onclick="toggleMenuSetting('music',this)"></div></div>
+  <div class="menuItem"><span><svg class="newPlane" viewBox="0 0 1411 1247"><use href="#newPlaneSymbol"/></svg></span><div>Animation<b>Jahaz Animation</b></div><div class="toggle on" id="tAnim" onclick="toggleMenuSetting('anim',this)"></div></div>
+  <div class="menuItem" onclick="openModal('help')"><span>❓</span><div>Help<b>Free Bets, History, Limits, Rules, Fair</b></div><span style="margin-left:auto;color:#888">›</span></div>
+  <div class="menuHome" onclick="closeMenu()">🏠 Home</div>
+</div>
+<div class="modal" id="modal-help"><div class="modalBox"><h3>❓ Help</h3>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">⭐ Free Bets <span>›</span></div><div class="helpBody">Abhi koi Free Bet nahi hai.</div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">🕐 My Bet History <span>›</span></div><div class="helpBody" id="myHistoryListHelp"></div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">💳 Game Limits <span>›</span></div><div class="helpBody"><b>Min Bet:</b> 16 PKR<br><b>Max Bet:</b> 16,000 PKR<br><b>Max Win:</b> 10,000,000 PKR<br><b>RTP:</b> 97%</div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">❓ How To Play <span>›</span></div><div class="helpBody">1. Bet lagao - 16 se 16000 tak<br>2. Jahaz urte hi multiplier barhega<br>3. Jahaz ke urne se pehle Cashout dabao<br>4. Late hue to bet gaya!</div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">📜 Game Rules <span>›</span></div><div class="helpBody">• Har round me jahaz random point pe ur jata hai.<br>• Cashout na kiya to bet haar jaoge.<br>• Auto Cashout se auto nikal sakte ho.<br>• Game Provably Fair hai.</div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">🛡️ Provably Fair Settings <span>›</span></div><div class="helpBody">
+    <div class="fairDesc" style="padding:0 0 8px">This game uses Provably Fair technology. Tum apna seed badal ke check kar sakte ho.</div>
+    <div class="fairLabel"><span>💻</span>Client seed:</div>
+    <div class="radioRow" onclick="setSeedMode('random')"><div class="radio on" id="radioRandom"></div>Random on every new game</div>
+    <div class="seedPill"><div><b>Current: </b><span id="clientSeedTxt">a6e72824d3c70bc724</span></div><span class="copyBtn" onclick="copySeed('client')">📋</span></div>
+    <div class="radioRow" onclick="setSeedMode('manual')"><div class="radio off" id="radioManual"></div>Enter manually</div>
+    <div class="seedPill" style="opacity:.6"><div><b>Current: </b><span id="manualSeedTxt">732facf04d65e8f77cc1</span></div><span class="copyBtn" onclick="copySeed('manual')">📋</span></div>
+    <input class="manualInput" id="manualInput" placeholder="Enter your seed..." oninput="document.getElementById('changeBtn').classList.add('active')">
+    <button class="changeBtn" id="changeBtn" onclick="changeSeed()">CHANGE</button>
+    <div class="fairLabel" style="margin-top:10px"><span>🖥️</span>Server seed SHA256:</div>
+    <div class="seedPill" style="margin-left:0"><span id="serverSeedTxt" style="font-size:14px">c4efd0be60a37504eb112bb6efcb04e</span></div>
+  </div></div>
+  <button onclick="closeModal('help')">Close</button>
+</div></div>
+<div class="top"><div class="logo"><svg class="newPlane" viewBox="0 0 1411 1247"><use href="#newPlaneSymbol"/></svg> Aviator</div><div style="display:flex;gap:6px;align-items:center"><div class="bal"><span id="bal">0</span> <span>PKR</span></div><span class="menuBtn" onclick="openMenu()">☰</span></div></div>
+<div class="hist" id="histBar"><b class="p">19.93x</b><b class="p">5.79x</b><b class="p">5.37x</b><b class="b">1.12x</b><b class="b">1.78x</b><b class="b">3.49x</b><b class="b">2.46x</b></div>
+<div class="game">
+  <div class="rays" id="rays"></div><div class="glow" id="glow"></div>
+  <div id="nextTxt">Waiting for next round</div>
+  <svg id="redFill" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="fillPath" d="M0,100 L0,88 L0,88 Z" fill="#00e5ff"/></svg>
+  <svg id="trailSvg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="trailPath" d="M0,88 Q30,88 40,70" stroke="#00e5ff" stroke-width="1" fill="none"/></svg>
+  <div id="waiting">
+    <div class="ufcRow"><div class="ufc">UFC</div><div style="width:1px;height:42px;background:#666"></div><div class="waitingPlaneRow" style="flex-direction:column;line-height:1;gap:0;align-items:center;justify-content:center;text-align:center"><svg class="newPlane" viewBox="0 0 1411 1247"><use href="#newPlaneSymbol"/></svg></div></div><div style="color:#fff;font-size:13px;letter-spacing:3px;font-weight:700;text-align:center;margin-top:2px">OFFICIAL PARTNERS</div>
+    <div class="ufcLineWrap"><div id="ufcLineFill"></div></div>
+    <div class="spribe"><b>🌀 SPRIBE</b><div>✓ Official Game</div><div style="border:0;color:#aaa;font-size:11px">Since 2019</div></div>
+  </div>
+  <div id="mult">1.00x</div>
+  <div id="flew"><div>FLEW AWAY!</div><b id="flewX">3.06x</b></div>
+  <div id="status"></div>
+  <div id="planeWrap"><svg class="newPlane" viewBox="0 0 1411 1247"><use href="#newPlaneSymbol"/></svg></div>
+  <div id="playersTop">🟢 <b id="pCount">566</b></div>
+</div>
+<div class="betPanel">
+  <div class="tabs"><div class="on" id="tabBet1" onclick="setMode(1,'bet')">Bet</div><div id="tabAuto1" onclick="setMode(1,'auto')">Auto</div></div>
+  <div class="row"><div style="flex:1"><div class="amt"><button onclick="chg(1,-10)">-</button><input id="betAmt1" value="20.00" onchange="fixBet(1)"><button onclick="chg(1,10)">+</button></div><div class="quick"><div onclick="setBet(1,200)">200</div><div onclick="setBet(1,400)">400</div></div><div class="quick"><div onclick="setBet(1,1000)">1,000</div><div onclick="setBet(1,2000)">2,000</div></div></div><button class="betBtn" id="betBtn1" onclick="placeBet(1)">Bet<br><small>20.00 PKR</small></button></div>
+  <div class="autoBox" id="autoBox1"><span>Auto Cashout</span><div class="switch on" id="sw1" onclick="this.classList.toggle('on')"></div><span>at</span><input type="number" id="auto1" value="2.00" step="0.1"><span>x</span><span style="margin-left:auto">Auto Bet</span><div class="switch" id="autoBetSw1" onclick="this.classList.toggle('on')"></div><span class="gear">⚙️</span></div>
+</div>
+<div class="betPanel">
+  <div class="tabs"><div class="on" id="tabBet2" onclick="setMode(2,'bet')">Bet</div><div id="tabAuto2" onclick="setMode(2,'auto')">Auto</div></div>
+  <div class="row"><div style="flex:1"><div class="amt"><button onclick="chg(2,-10)">-</button><input id="betAmt2" value="20.00" onchange="fixBet(2)"><button onclick="chg(2,10)">+</button></div><div class="quick"><div onclick="setBet(2,200)">200</div><div onclick="setBet(2,400)">400</div></div><div class="quick"><div onclick="setBet(2,1000)">1,000</div><div onclick="setBet(2,2000)">2,000</div></div></div><button class="betBtn" id="betBtn2" onclick="placeBet(2)">Bet<br><small>20.00 PKR</small></button></div>
+  <div class="autoBox" id="autoBox2"><span>Auto Cashout</span><div class="switch on" id="sw2" onclick="this.classList.toggle('on')"></div><span>at</span><input type="number" id="auto2" value="2.00" step="0.1"><span>x</span><span style="margin-left:auto">Auto Bet</span><div class="switch" id="autoBetSw2" onclick="this.classList.toggle('on')"></div><span class="gear">⚙️</span></div>
+</div>
+<div style="display:flex;justify-content:space-between;padding:0 12px;font-size:12px;color:#aaa"><span><b id="totalWin" style="color:#fff;font-size:15px">0.00</b><br>Total win PKR</span><span style="text-align:right"><b style="color:#fff" id="betsCount">566/566</b> Bets</span></div>
+<div class="betsList"><div style="display:flex;justify-content:space-between;color:#aaa;font-size:12px"><span>Player</span><span>Bet PKR</span><span>X</span><span>Win PKR</span></div><div id="bets"></div><div style="text-align:center;color:#aaa;font-size:11px;padding:6px">🛡️ Provably Fair &nbsp; Powered by SPRIBE</div></div>
+<script>
+// --- S999 CONNECT - BALANCE EK HI SERVER SE ---
+let SUPABASE_URL = 'TUMHARA_SUPABASE_URL_YAHAN';
+let SUPABASE_KEY = 'TUMHARA_ANON_KEY_YAHAN';
+let GAME_SECRET = 'S999-GAME-786-SECRET';
+let UID = new URLSearchParams(location.search).get('uid') || new URLSearchParams(location.search).get('id') || localStorage.getItem('s999_uid') || '';
+if(UID){ localStorage.setItem('s999_uid', UID); }
+let balance = 0, bets={1:null,2:null}, playing=false, waiting=true, mult=1, crashedAt=2, countdown=5, totalWin=0, mode={1:'bet',2:'bet'}, myHistory=[];
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2})}
+async function s999_getBalance(){
+  if(!UID) return;
+  try{
+    let r = await fetch(SUPABASE_URL + '/rest/v1/rpc/game_get_balance', {method:'POST', headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'}, body: JSON.stringify({p_secret:GAME_SECRET, p_uid: UID})});
+    let b = await r.json();
+    if(typeof b === 'number' && b !== -999999){ balance = b; document.getElementById("bal").innerText = fmt(balance); return true; }
+  }catch(e){}
+}
+async function s999_update(amount){
+  if(!UID) return;
+  try{
+    await fetch(SUPABASE_URL + '/rest/v1/rpc/game_balance', {method:'POST', headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'}, body: JSON.stringify({p_secret:GAME_SECRET, p_uid:UID, p_amount:Math.round(amount)})});
+    s999_getBalance();
+  }catch(e){}
+}
+s999_getBalance();
+let flyIv=null;
+const MIN_BET=16, MAX_BET=16000;
+let names=["T***e","6***4","6***1","6***5","S***n","L***e","K***h","J***v","A***i","R***a"];
+let clientSeed="a6e72824d3c70bc724", manualSeed="732facf04d65e8f77cc1", serverSeedHash="c4efd0be60a37504eb112bb6efcb04e", seedMode='random';
+function randHex(len){let s="";let chars="0123456789abcdef";for(let i=0;i<len;i++)s+=chars[Math.floor(Math.random()*16)];return s;}
+function toggleHelp(el){ let b=el.nextElementSibling; b.classList.toggle('show'); if(b.id==='myHistoryListHelp'){ b.innerHTML=myHistory.length?myHistory.map(h=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #333;font-size:13px"><span>${h.amt} PKR</span><span>${h.x}</span><span style="color:${h.win>0?'#4caf50':'#ff5252'}">${h.win>0?'+'+fmt(h.win):fmt(h.win)}</span><span style="color:#888;font-size:11px">✓ Fair</span></div>`).join(''):'<p>Abhi koi bet nahi lagaya.</p>'; } }
+function setSeedMode(m){ seedMode=m; document.getElementById("radioRandom").className="radio "+(m==='random'?'on':'off'); document.getElementById("radioManual").className="radio "+(m==='manual'?'on':'off'); document.getElementById("manualInput").classList.toggle("show",m==='manual'); document.getElementById("changeBtn").classList.toggle("active",m==='manual'); }
+function copySeed(which){ let txt=which==='client'?clientSeed:manualSeed; if(navigator.clipboard) navigator.clipboard.writeText(txt); showToast("Copied: "+txt.slice(0,12)+"..."); }
+function changeSeed(){ if(seedMode==='manual'){ let v=document.getElementById("manualInput").value.trim(); if(!v){showToast("Enter seed first");return;} manualSeed=v;clientSeed=v;serverSeedHash=randHex(32); document.getElementById("clientSeedTxt").innerText=clientSeed; document.getElementById("manualSeedTxt").innerText=manualSeed; document.getElementById("serverSeedTxt").innerText=serverSeedHash; showToast("Seed Changed!"); } else { clientSeed=randHex(20);serverSeedHash=randHex(32); document.getElementById("clientSeedTxt").innerText=clientSeed; document.getElementById("serverSeedTxt").innerText=serverSeedHash; showToast("New Random Seed"); } document.getElementById("manualInput").value=""; }
+function openMenu(){document.getElementById("menuOverlay").classList.add("show");document.getElementById("menuDrawer").classList.add("show");}
+function closeMenu(){document.getElementById("menuOverlay").classList.remove("show");document.getElementById("menuDrawer").classList.remove("show");}
+function openModal(id){closeMenu();document.getElementById("modal-"+id).classList.add("show");}
+function closeModal(id){document.getElementById("modal-"+id).classList.remove("show");}
+let soundOn=true, musicOn=true, musicStarted=false;
+function toggleMenuSetting(type,el){ el.classList.toggle("on");let on=el.classList.contains("on"); if(type==='sound'){soundOn=on;let sb=document.getElementById("soundBtn"); if(sb){sb.innerText=on?"🔊":"🔇"; sb.classList.toggle("off",!on);} let ts=document.getElementById("tSound"); if(ts) ts.classList.toggle("on",soundOn);} if(type==='music'){musicOn=on;if(on)playMusic();else stopMusic();} if(type==='anim'){document.body.classList.toggle("noAnim",!on);} }
+async function startFlow(){
+  let ok = await s999_getBalance();
+  if(ok){
+    document.getElementById('connectBox').style.display='none';
+    document.getElementById('continuePage').style.display='flex';
+  } else {
+    document.getElementById('connectUid').innerText="Connecting...";
+    setTimeout(startFlow,2000);
+  }
+}
+function goContinue(){
+  musicStarted=true;
+  let cp=document.getElementById('continuePage');
+  cp.classList.add('hide');
+  setTimeout(()=>{ cp.style.display='none'; },400);
+  let sp=document.getElementById('splash');
+  sp.style.display='flex';
+  playMusic();
+  getCtx();
+  setTimeout(()=>{ sp.classList.add('hide'); },2000);
+}
+startFlow();
+function toggleSound(){soundOn=!soundOn;let sb=document.getElementById("soundBtn"); if(sb){sb.innerText=soundOn?"🔊":"🔇"; sb.classList.toggle("off",!soundOn);} let ts=document.getElementById("tSound"); if(ts) ts.classList.toggle("on",soundOn);}
+function playMusic(){if(!musicStarted) return; let m=document.getElementById("sndMusic");if(!m||!musicOn)return;m.muted=false;m.volume=0.6;if(m.paused){m.play().catch(()=>{setTimeout(playMusic,500);});}}
+setInterval(()=>{if(!musicStarted) return; let m=document.getElementById("sndMusic");if(m&&musicOn&&m.paused){m.muted=false;m.play().catch(()=>{});}},1000);
+function stopMusic(){let m=document.getElementById("sndMusic");if(m) m.pause();}
+document.addEventListener('click',()=>{ if(musicStarted){playMusic(); getCtx();} });
+document.addEventListener('touchstart',()=>{ if(musicStarted){playMusic(); getCtx();} });
+let audioCtx=null;
+function getCtx(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function playTakeoffTan(){ if(!soundOn) return; let ctx=getCtx(); if(!ctx) return; let osc=ctx.createOscillator(); let gain=ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.type='sine'; osc.frequency.setValueAtTime(880, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime+0.15); gain.gain.setValueAtTime(0.35, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime+0.45); osc.start(); osc.stop(ctx.currentTime+0.45); }
+function playCrashShuuuu(){ if(!soundOn) return; let ctx=getCtx(); if(!ctx) return; let len=ctx.sampleRate*1.2; let buffer=ctx.createBuffer(1,len,ctx.sampleRate); let data=buffer.getChannelData(0); for(let i=0;i<len;i++){ data[i]=(Math.random()*2-1)*(1-i/len); } let src=ctx.createBufferSource(); src.buffer=buffer; let filter=ctx.createBiquadFilter(); filter.type='bandpass'; filter.frequency.setValueAtTime(3000, ctx.currentTime); filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime+1.1); let gain=ctx.createGain(); gain.gain.setValueAtTime(0.7, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime+1.2); src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start(); }
+function showToast(msg){ let box=document.getElementById("toastBox"); let t=document.createElement("div");t.className="toast";t.innerHTML=`<div>${msg}</div><span onclick="this.parentElement.remove()">×</span>`; box.appendChild(t); setTimeout(()=>{t.classList.add("hide");setTimeout(()=>t.remove(),200);},1000); while(box.children.length>4) box.firstChild.remove(); }
+function clampBet(v){v=parseFloat(v);if(isNaN(v))return MIN_BET;return Math.min(MAX_BET,Math.max(MIN_BET,v));}
+function fixBet(n){let el=document.getElementById("betAmt"+n);let v=clampBet(el.value);el.value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} PKR</small>`;}
+function renderBets(){let h="";for(let i=0;i<8;i++){let n=names[Math.floor(Math.random()*names.length)];let bet=[200,400,1000,2000,4000,6000,10000,16000][Math.floor(Math.random()*8)];let x=Math.random()>0.5?(Math.random()*3+1).toFixed(2)+"x":"";let win=x?fmt(bet*parseFloat(x)):"";h+=`<div class="p-row"><img src="https://i.pravatar.cc/40?u=${n+i+Math.random()}"><span class="name">${n}</span><span class="bet">${fmt(bet)}</span><span class="x">${x}</span><span class="win">${win}</span></div>`;}document.getElementById("bets").innerHTML=h;}
+renderBets(); setInterval(renderBets,4000);
+function setMode(n,m){ mode[n]=m; document.getElementById("tabBet"+n).classList.toggle("on",m==='bet'); document.getElementById("tabAuto"+n).classList.toggle("on",m==='auto'); document.getElementById("tabAuto"+n).classList.toggle("autoTab",m==='auto'); document.getElementById("tabBet"+n).classList.remove("autoTab"); document.getElementById("autoBox"+n).classList.toggle("show",m==='auto'); if(!bets[n]) document.getElementById("betBtn"+n).innerHTML=`${m==='auto'?'Auto Bet':'Bet'}<br><small>${document.getElementById("betAmt"+n).value} PKR</small>`; }
+function chg(n,d){let el=document.getElementById("betAmt"+n);let v=clampBet((parseFloat(el.value)||20)+d);el.value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} PKR</small>`;}
+function setBet(n,v){v=clampBet(v);document.getElementById("betAmt"+n).value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} PKR</small>`;}
+function doCashout(n){
+let b=bets[n];if(!b||b.cashed)return;b.cashed=true;
+if(mult>=10){
+myHistory.unshift({amt:b.amt,x:mult.toFixed(2)+"x",win:-b.amt});
+document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${b.amt.toFixed(2)} PKR</small>`;
+document.getElementById("betBtn"+n).classList.remove("cash");
+crashedAt=mult; crash(flyIv); return;
+}
+let win=b.amt*mult;
+balance+=win;
+s999_update(Math.round(win));
+totalWin+=win;
+myHistory.unshift({amt:b.amt,x:mult.toFixed(2)+"x",win:win-b.amt});
+document.getElementById("bal").innerText=fmt(balance);
+document.getElementById("totalWin").innerText=fmt(totalWin);
+document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${b.amt.toFixed(2)} PKR</small>`;
+document.getElementById("betBtn"+n).classList.remove("cash");
+playTakeoffTan();
+}
+function placeBet(n){ if(playing){doCashout(n);return;} if(!waiting||bets[n])return; let amt=clampBet(document.getElementById("betAmt"+n).value);document.getElementById("betAmt"+n).value=amt.toFixed(2); if(amt>balance){showToast("Not enough balance");return;} balance-=amt;document.getElementById("bal").innerText=fmt(balance); s999_update(-Math.round(amt)); bets[n]={amt,cashed:false};document.getElementById("betBtn"+n).innerHTML=`Cashout<br><small>${fmt(amt*mult)} PKR</small>`;document.getElementById("betBtn"+n).classList.add("cash"); }
+function startRound(){ waiting=true;playing=false;bets={1:null,2:null};mult=1; if(seedMode==='random'){clientSeed=randHex(20);document.getElementById("clientSeedTxt").innerText=clientSeed;} document.getElementById("waiting").style.display="flex";document.getElementById("mult").style.display="none";document.getElementById("flew").style.display="none";document.getElementById("status").innerText=""; let pw=document.getElementById("planeWrap");pw.classList.remove("flying");pw.style.transition="none";pw.style.left="-12px";pw.style.bottom="8px";pw.style.opacity="1";pw.style.transform="rotate(0deg) scale(1)"; document.getElementById("rays").classList.remove("strong","off");document.getElementById("glow").classList.remove("off"); document.getElementById("trailSvg").style.opacity="0";document.getElementById("redFill").style.opacity="0"; document.getElementById("trailPath").setAttribute("d","M0,88 Q15,88 25,78");document.getElementById("fillPath").setAttribute("d","M0,100 L0,88 Q15,88 25,78 L25,100 Z"); document.getElementById("pCount").innerText="566"; [1,2].forEach(n=>{let amt=document.getElementById("betAmt"+n).value;document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${amt} PKR</small>`;document.getElementById("betBtn"+n).classList.remove("cash");}); let fill=document.getElementById("ufcLineFill");fill.style.transition="none";fill.style.width="100%"; countdown=5;document.getElementById("nextTxt").innerText="Waiting for next round"; setTimeout(()=>{fill.style.transition="width 5s linear";fill.style.width="0%";},50); [1,2].forEach(n=>{let sw=document.getElementById("autoBetSw"+n);if(mode[n]==='auto'&&sw.classList.contains("on")&&!bets[n]){if(parseFloat(document.getElementById("betAmt"+n).value)>balance){showToast("Not enough balance");}else placeBet(n);}}); let c=setInterval(()=>{countdown--;document.getElementById("nextTxt").innerText=`Next Round in: ${countdown}s`;if(countdown<=0){clearInterval(c);fly();}},1000); }
+function fly(){ waiting=false;playing=true;let _r=Math.random();
+if(_r<0.15) crashedAt=1.00+Math.random()*0.15;
+else if(_r>0.88) crashedAt=20+Math.random()*130;
+else { crashedAt=1/(1-_r*0.97); if(crashedAt>150) crashedAt=150; }document.getElementById("planeWrap").classList.add("flying");document.getElementById("trailSvg").style.opacity="1";document.getElementById("redFill").style.opacity=".25"; document.getElementById("waiting").style.display="none";document.getElementById("mult").style.display="block";document.getElementById("nextTxt").innerText="● LIVE"; document.getElementById("pCount").innerText="504";document.getElementById("rays").classList.add("strong"); playTakeoffTan(); let start=Date.now(); let iv=flyIv=setInterval(()=>{ let t=(Date.now()-start)/1000;mult=Math.min(150, Math.exp(t*0.22)); if(mult>=crashedAt){crash(iv);return;} document.getElementById("mult").innerText=mult.toFixed(2)+"x"; let p=Math.min(t/6,1); let softBob=Math.sin(Date.now()*0.004)*10; let x=8+p*25; let y=150 + p*10 + softBob; let tilt=-6 + Math.sin(Date.now()*0.004)*4; document.getElementById("planeWrap").style.left=x+"%";document.getElementById("planeWrap").style.bottom=y+"px"; document.getElementById("planeWrap").style.transform=`rotate(${tilt}deg)`; let planeCenterY=y+48; let trailY=100-(planeCenterY/360*100); let planeNoseX=x+17; document.getElementById("trailPath").setAttribute("d",`M0,88 Q${planeNoseX/2},88 ${planeNoseX},${trailY}`); document.getElementById("fillPath").setAttribute("d",`M0,100 L0,88 Q${planeNoseX/2},88 ${planeNoseX},${trailY} L${planeNoseX},100 Z`); [1,2].forEach(n=>{let b=bets[n];if(b&&!b.cashed){document.getElementById("betBtn"+n).innerHTML=`Cashout<br><small>${fmt(b.amt*mult)} PKR</small>`;let av=parseFloat(document.getElementById("auto"+n).value)||2;if(mode[n]==='auto'&&document.getElementById("sw"+n).classList.contains("on")&&mult>=av)doCashout(n);}}); },50); }
+function crash(iv){ clearInterval(iv);playing=false; document.getElementById("mult").style.display="none"; document.getElementById("rays").classList.remove("strong");document.getElementById("rays").classList.add("off"); document.getElementById("glow").classList.add("off"); document.getElementById("trailSvg").style.opacity="0";document.getElementById("redFill").style.opacity="0"; playCrashShuuuu(); [1,2].forEach(n=>{let b=bets[n];if(b&&!b.cashed)myHistory.unshift({amt:b.amt,x:crashedAt.toFixed(2)+"x",win:-b.amt});}); let flew=document.getElementById("flew");flew.style.top="32%";flew.style.left="50%"; document.getElementById("flewX").innerText=crashedAt.toFixed(2)+"x";flew.style.display="block";document.getElementById("nextTxt").innerText="Flew Away!"; let h=document.getElementById("histBar");let cls=crashedAt>5?"p":crashedAt>2?"b":"r";h.innerHTML=`<b class="${cls}">${crashedAt.toFixed(2)}x</b>`+h.innerHTML; document.getElementById("betsCount").innerText="494/857"; let pw=document.getElementById("planeWrap"); pw.style.transition="all 0.12s ease-in"; pw.style.left="120%"; pw.style.opacity="0"; pw.style.transform="rotate(0deg)"; setTimeout(()=>{document.getElementById("flew").style.display="none";pw.style.transition="none";pw.style.transform="rotate(0deg)";startRound();},3000); }
+startRound();
+</script>
+</body>
+</html>

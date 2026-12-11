@@ -135,7 +135,7 @@ body.noAnim .rays,body.noAnim .glow{display:none}
 .row{display:flex;gap:8px;align-items:flex-start}
 .amt{display:flex;align-items:center;gap:6px}
 .amt button{width:28px;height:28px;border-radius:50%;background:#222;border:1px solid #444;color:#fff;font-size:18px;cursor:pointer}
-.amt input{width:64px;background:transparent;border:0;color:#fff;text-align:center;font-size:16px;font-weight:900;outline:none}
+.amt input{width:72px;background:transparent;border:0;color:#fff;text-align:center;font-size:16px;font-weight:900;outline:none}
 .quick{display:flex;gap:6px;margin-top:6px}
 .quick div{flex:1;background:#2a2a2e;text-align:center;padding:6px;border-radius:8px;font-size:12px;color:#bbb;cursor:pointer}
 .betBtn{flex:1;background:#00c853;border:0;color:#fff;border-radius:10px;padding:12px;font-weight:900;font-size:20px;line-height:1.1;cursor:pointer;min-height:64px}
@@ -180,8 +180,8 @@ body.noAnim .rays,body.noAnim .glow{display:none}
 <div class="modal" id="modal-help"><div class="modalBox"><h3>❓ Help</h3>
   <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">⭐ Free Bets <span>›</span></div><div class="helpBody">Abhi koi Free Bet nahi hai.</div></div>
   <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">🕐 My Bet History <span>›</span></div><div class="helpBody" id="myHistoryListHelp"></div></div>
-  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">💳 Game Limits <span>›</span></div><div class="helpBody"><b>Min Bet:</b> 16 <span class="curTxt">PKR</span><br><b>Max Bet:</b> 16,000 <span class="curTxt">PKR</span><br><b>Max Win:</b> 10,000,000 <span class="curTxt">PKR</span><br><b>RTP:</b> 97%</div></div>
-  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">❓ How To Play <span>›</span></div><div class="helpBody">1. Bet lagao - 16 se 16000 <span class="curTxt">PKR</span> tak<br>2. Jahaz urte hi multiplier barhega<br>3. Jahaz ke urne se pehle Cashout dabao<br>4. Late hue to bet gaya!</div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">💳 Game Limits <span>›</span></div><div class="helpBody"><b>Min Bet:</b> <span id="limMin">16</span> <span class="curTxt">PKR</span><br><b>Max Bet:</b> <span id="limMax">30,000</span> <span class="curTxt">PKR</span><br><b>Max Win:</b> <span id="limWin">10,000,000</span> <span class="curTxt">PKR</span><br><b>RTP:</b> 97%</div></div>
+  <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">❓ How To Play <span>›</span></div><div class="helpBody">1. Bet lagao - <span id="howMin">16</span> se <span id="howMax">30,000</span> <span class="curTxt">PKR</span> tak<br>2. Jahaz urte hi multiplier barhega<br>3. Jahaz ke urne se pehle Cashout dabao<br>4. Late hue to bet gaya!</div></div>
   <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">📜 Game Rules <span>›</span></div><div class="helpBody">• Har round me jahaz random point pe ur jata hai.<br>• Cashout na kiya to bet haar jaoge.<br>• Auto Cashout se auto nikal sakte ho.<br>• Game Provably Fair hai.</div></div>
   <div class="helpItem"><div class="helpHead" onclick="toggleHelp(this)">🛡️ Provably Fair Settings <span>›</span></div><div class="helpBody">
     <div class="fairDesc" style="padding:0 0 8px">This game uses Provably Fair technology. Tum apna seed badal ke check kar sakte ho.</div>
@@ -217,12 +217,12 @@ body.noAnim .rays,body.noAnim .glow{display:none}
 </div>
 <div class="betPanel">
   <div class="tabs"><div class="on" id="tabBet1" onclick="setMode(1,'bet')">Bet</div><div id="tabAuto1" onclick="setMode(1,'auto')">Auto</div></div>
-  <div class="row"><div style="flex:1"><div class="amt"><button onclick="chg(1,-10)">-</button><input id="betAmt1" value="20.00" onchange="fixBet(1)"><button onclick="chg(1,10)">+</button></div><div class="quick"><div onclick="setBet(1,200)">200</div><div onclick="setBet(1,400)">400</div></div><div class="quick"><div onclick="setBet(1,1000)">1,000</div><div onclick="setBet(1,2000)">2,000</div></div></div><button class="betBtn" id="betBtn1" onclick="placeBet(1)">Bet<br><small>20.00 <span class="curTxt">PKR</span></small></button></div>
+  <div class="row"><div style="flex:1"><div class="amt"><button onclick="chg(1,-1)">-</button><input id="betAmt1" value="20.00" onchange="fixBet(1)"><button onclick="chg(1,1)">+</button></div><div class="quick" id="quick1"><div onclick="setBet(1,200)">200</div><div onclick="setBet(1,400)">400</div></div><div class="quick" id="quick1b"><div onclick="setBet(1,1000)">1,000</div><div onclick="setBet(1,2000)">2,000</div></div></div><button class="betBtn" id="betBtn1" onclick="placeBet(1)">Bet<br><small>20.00 <span class="curTxt">PKR</span></small></button></div>
   <div class="autoBox" id="autoBox1"><span>Auto Cashout</span><div class="switch on" id="sw1" onclick="this.classList.toggle('on')"></div><span>at</span><input type="number" id="auto1" value="2.00" step="0.1"><span>x</span><span style="margin-left:auto">Auto Bet</span><div class="switch" id="autoBetSw1" onclick="this.classList.toggle('on')"></div><span class="gear">⚙️</span></div>
 </div>
 <div class="betPanel">
   <div class="tabs"><div class="on" id="tabBet2" onclick="setMode(2,'bet')">Bet</div><div id="tabAuto2" onclick="setMode(2,'auto')">Auto</div></div>
-  <div class="row"><div style="flex:1"><div class="amt"><button onclick="chg(2,-10)">-</button><input id="betAmt2" value="20.00" onchange="fixBet(2)"><button onclick="chg(2,10)">+</button></div><div class="quick"><div onclick="setBet(2,200)">200</div><div onclick="setBet(2,400)">400</div></div><div class="quick"><div onclick="setBet(2,1000)">1,000</div><div onclick="setBet(2,2000)">2,000</div></div></div><button class="betBtn" id="betBtn2" onclick="placeBet(2)">Bet<br><small>20.00 <span class="curTxt">PKR</span></small></button></div>
+  <div class="row"><div style="flex:1"><div class="amt"><button onclick="chg(2,-1)">-</button><input id="betAmt2" value="20.00" onchange="fixBet(2)"><button onclick="chg(2,1)">+</button></div><div class="quick" id="quick2"><div onclick="setBet(2,200)">200</div><div onclick="setBet(2,400)">400</div></div><div class="quick" id="quick2b"><div onclick="setBet(2,1000)">1,000</div><div onclick="setBet(2,2000)">2,000</div></div></div><button class="betBtn" id="betBtn2" onclick="placeBet(2)">Bet<br><small>20.00 <span class="curTxt">PKR</span></small></button></div>
   <div class="autoBox" id="autoBox2"><span>Auto Cashout</span><div class="switch on" id="sw2" onclick="this.classList.toggle('on')"></div><span>at</span><input type="number" id="auto2" value="2.00" step="0.1"><span>x</span><span style="margin-left:auto">Auto Bet</span><div class="switch" id="autoBetSw2" onclick="this.classList.toggle('on')"></div><span class="gear">⚙️</span></div>
 </div>
 <div style="display:flex;justify-content:space-between;padding:0 12px;font-size:12px;color:#aaa"><span><b id="totalWin" style="color:#fff;font-size:15px">0.00</b><br>Total win <span class="curTxt">PKR</span></span><span style="text-align:right"><b style="color:#fff" id="betsCount">566/566</b> Bets</span></div>
@@ -234,25 +234,86 @@ let SUPABASE_KEY = 'sb_publishable_94gVYGFNdCynYBkBsi5qsg_uFl9bNSg';
 let GAME_SECRET = 'S999-GAME-786-SECRET';
 let UID = new URLSearchParams(location.search).get('uid') || new URLSearchParams(location.search).get('id') || localStorage.getItem('s999_uid') || '';
 if(UID){ localStorage.setItem('s999_uid', UID); }
-// --- CURRENCY - USER ID SE - PK = PKR, ID = IDR - RECORD HAR USER KA ALAG ---
+// --- MULTI CURRENCY - BASE = PAKISTAN 16 PKR MIN / 30000 PKR MAX ---
+// Baaki sab = 16 PKR jitna us currency me banta hai = MIN, 30000 PKR jitna = MAX
+let CUR_TABLE = {
+  'PKR':{min:16,max:30000,maxWin:10000000,def:20,dec:2,step:10,quick:[200,400,1000,2000],qlabel:['200','400','1,000','2,000']},
+  'IDR':{min:1000,max:1800000,maxWin:600000000,def:10000,dec:0,step:1000,quick:[10000,50000,100000,500000],qlabel:['10K','50K','100K','500K']},
+  'MYR':{min:0.30,max:500,maxWin:160000,def:1,dec:2,step:0.10,quick:[5,10,50,100],qlabel:['5','10','50','100']},
+  'INR':{min:5,max:9400,maxWin:3100000,def:10,dec:2,step:1,quick:[50,100,500,1000],qlabel:['50','100','500','1K']},
+  'JPY':{min:10,max:16500,maxWin:5400000,def:20,dec:0,step:10,quick:[100,500,1000,5000],qlabel:['100','500','1K','5K']},
+  'CNY':{min:0.50,max:760,maxWin:250000,def:2,dec:2,step:0.10,quick:[5,10,50,100],qlabel:['5','10','50','100']},
+  'QAR':{min:0.20,max:390,maxWin:130000,def:1,dec:2,step:0.10,quick:[2,5,20,50],qlabel:['2','5','20','50']},
+  'EUR':{min:0.05,max:100,maxWin:32000,def:0.20,dec:2,step:0.05,quick:[1,2,5,10],qlabel:['1','2','5','10']},
+  'USDT':{min:0.05,max:107,maxWin:35000,def:0.20,dec:2,step:0.05,quick:[1,2,5,10],qlabel:['1','2','5','10']},
+  'USD':{min:0.05,max:107,maxWin:35000,def:0.20,dec:2,step:0.05,quick:[1,2,5,10],qlabel:['1','2','5','10']}
+};
 function detectCUR(){
   let qs = new URLSearchParams(location.search);
-  let q = (qs.get('cur')||qs.get('currency')||qs.get('country')||'').toUpperCase();
+  let q = (qs.get('cur')||qs.get('currency')||qs.get('country')||qs.get('cc')||'').toUpperCase().trim();
+  if(q==='USDT'||q==='TETHER') return 'USDT';
+  if(q==='USD'||q==='USA'||q==='UNITED STATES'||q==='AMERICA') return 'USD';
+  if(q==='EUR'||q==='EURO'||q==='EUROPE'||q==='GERMANY'||q==='FRANCE'||q==='ITALY'||q==='SPAIN'||q==='NETHERLANDS') return 'EUR';
+  if(q==='PKR'||q==='PK'||q==='PAKISTAN'||q==='PAK') return 'PKR';
   if(q==='IDR'||q==='ID'||q==='INDONESIA') return 'IDR';
-  if(q==='PKR'||q==='PK'||q==='PAKISTAN') return 'PKR';
+  if(q==='MYR'||q==='MY'||q==='MALAYSIA'||q==='RM') return 'MYR';
+  if(q==='INR'||q==='IN'||q==='INDIA') return 'INR';
+  if(q==='JPY'||q==='JP'||q==='JAPAN'||q==='YEN') return 'JPY';
+  if(q==='CNY'||q==='CN'||q==='CHINA'||q==='RMB'||q==='YUAN') return 'CNY';
+  if(q==='QAR'||q==='QA'||q==='QATAR') return 'QAR';
+  if(CUR_TABLE[q]) return q;
   let u = (UID||'').toUpperCase();
-  if(u.startsWith('ID')||u.includes('_ID_')||u.includes('-ID-')||u.includes('_ID-')||u.includes('-ID_')) return 'IDR';
-  if(u.startsWith('PK')||u.includes('_PK_')||u.includes('-PK-')||u.includes('_PK-')||u.includes('-PK_')) return 'PKR';
-  if(UID){ let s = localStorage.getItem('s999_cur_'+UID); if(s==='IDR'||s==='PKR') return s; }
-  let old = localStorage.getItem('s999_cur'); if(old==='IDR'||old==='PKR') return old;
+  if(u.includes('USDT')||u.includes('_USDT_')||u.includes('-USDT-')) return 'USDT';
+  if(u.includes('_USD_')||u.includes('-USD-')||u.includes('_US_')) return 'USD';
+  if(u.includes('_EUR_')||u.includes('-EUR-')||u.includes('_EU_')) return 'EUR';
+  if(u.includes('_PK_')||u.includes('-PK-')||u.includes('_PK-')||u.includes('-PK_')) return 'PKR';
+  if(u.includes('_ID_')||u.includes('-ID-')||u.includes('_ID-')||u.includes('-ID_')) return 'IDR';
+  if(u.includes('_MY_')||u.includes('-MY-')||u.includes('_MYR_')) return 'MYR';
+  if(u.includes('_IN_')||u.includes('-IN-')||u.includes('_INR_')) return 'INR';
+  if(u.includes('_JP_')||u.includes('-JP-')||u.includes('_JPY_')) return 'JPY';
+  if(u.includes('_CN_')||u.includes('-CN-')||u.includes('_CNY_')) return 'CNY';
+  if(u.includes('_QA_')||u.includes('-QA-')||u.includes('_QAR_')) return 'QAR';
+  if(u.startsWith('974')) return 'QAR';
+  if(u.startsWith('92')) return 'PKR';
+  if(u.startsWith('62')) return 'IDR';
+  if(u.startsWith('60')) return 'MYR';
+  if(u.startsWith('91')) return 'INR';
+  if(u.startsWith('81')) return 'JPY';
+  if(u.startsWith('86')) return 'CNY';
+  if(u.startsWith('33')||u.startsWith('34')||u.startsWith('39')||u.startsWith('49')||u.startsWith('31')||u.startsWith('32')) return 'EUR';
+  if(u.startsWith('PK')) return 'PKR';
+  if(u.startsWith('ID')) return 'IDR';
+  if(u.startsWith('MY')) return 'MYR';
+  if(u.startsWith('IN')) return 'INR';
+  if(u.startsWith('JP')) return 'JPY';
+  if(u.startsWith('CN')) return 'CNY';
+  if(u.startsWith('QA')) return 'QAR';
+  if(u.startsWith('US')) return 'USD';
+  if(u.startsWith('EU')) return 'EUR';
+  if(UID){ let s = localStorage.getItem('s999_cur_'+UID); if(CUR_TABLE[s]) return s; }
+  let old = localStorage.getItem('s999_cur'); if(CUR_TABLE[old]) return old;
   return 'PKR';
 }
 let CUR = detectCUR();
 localStorage.setItem('s999_cur',CUR);
 if(UID) localStorage.setItem('s999_cur_'+UID,CUR);
+let LIMITS = CUR_TABLE[CUR] || CUR_TABLE['PKR'];
 let balance = 0, bets={1:null,2:null}, playing=false, waiting=true, mult=1, crashedAt=2, countdown=5, totalWin=0, mode={1:'bet',2:'bet'}, myHistory=[];
-function applyCur(){document.querySelectorAll('.curTxt').forEach(e=>e.innerText=CUR);let b=document.getElementById('balCur');if(b)b.innerText=CUR;}
-function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2})}
+function fmtNum(n,dec){ if(dec===undefined) dec=LIMITS.dec; return n.toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function fmt(n){return fmtNum(n,2)}
+function applyCur(){document.querySelectorAll('.curTxt').forEach(e=>e.innerText=CUR);let b=document.getElementById('balCur');if(b)b.innerText=CUR;
+  let lm=document.getElementById('limMin'); if(lm) lm.innerText=fmtNum(LIMITS.min);
+  let lx=document.getElementById('limMax'); if(lx) lx.innerText=fmtNum(LIMITS.max);
+  let lw=document.getElementById('limWin'); if(lw) lw.innerText=fmtNum(LIMITS.maxWin);
+  let hm=document.getElementById('howMin'); if(hm) hm.innerText=fmtNum(LIMITS.min);
+  let hx=document.getElementById('howMax'); if(hx) hx.innerText=fmtNum(LIMITS.max);
+  let q=LIMITS.quick, l=LIMITS.qlabel;
+  let q1=document.getElementById('quick1'); if(q1) q1.innerHTML='<div onclick="setBet(1,'+q[0]+')">'+l[0]+'</div><div onclick="setBet(1,'+q[1]+')">'+l[1]+'</div>';
+  let q1b=document.getElementById('quick1b'); if(q1b) q1b.innerHTML='<div onclick="setBet(1,'+q[2]+')">'+l[2]+'</div><div onclick="setBet(1,'+q[3]+')">'+l[3]+'</div>';
+  let q2=document.getElementById('quick2'); if(q2) q2.innerHTML='<div onclick="setBet(2,'+q[0]+')">'+l[0]+'</div><div onclick="setBet(2,'+q[1]+')">'+l[1]+'</div>';
+  let q2b=document.getElementById('quick2b'); if(q2b) q2b.innerHTML='<div onclick="setBet(2,'+q[2]+')">'+l[2]+'</div><div onclick="setBet(2,'+q[3]+')">'+l[3]+'</div>';
+  [1,2].forEach(n=>{ let el=document.getElementById('betAmt'+n); if(el) el.value=LIMITS.def.toFixed(2); let bb=document.getElementById('betBtn'+n); if(bb&&!bets[n]) bb.innerHTML='Bet<br><small>'+LIMITS.def.toFixed(2)+' '+CUR+'</small>'; });
+}
 async function s999_getBalance(){
   if(!UID) return;
   try{
@@ -270,7 +331,7 @@ async function s999_update(amount){
 }
 s999_getBalance();
 let flyIv=null;
-const MIN_BET=16, MAX_BET=16000;
+const MIN_BET=LIMITS.min, MAX_BET=LIMITS.max;
 let names=["T***e","6***4","6***1","6***5","S***n","L***e","K***h","J***v","A***i","R***a"];
 let clientSeed="a6e72824d3c70bc724", manualSeed="732facf04d65e8f77cc1", serverSeedHash="c4efd0be60a37504eb112bb6efcb04e", seedMode='random';
 function randHex(len){let s="";let chars="0123456789abcdef";for(let i=0;i<len;i++)s+=chars[Math.floor(Math.random()*16)];return s;}
@@ -319,10 +380,10 @@ function playCrashShuuuu(){ if(!soundOn) return; let ctx=getCtx(); if(!ctx) retu
 function showToast(msg){ let box=document.getElementById("toastBox"); let t=document.createElement("div");t.className="toast";t.innerHTML=`<div>${msg}</div><span onclick="this.parentElement.remove()">×</span>`; box.appendChild(t); setTimeout(()=>{t.classList.add("hide");setTimeout(()=>t.remove(),200);},1000); while(box.children.length>4) box.firstChild.remove(); }
 function clampBet(v){v=parseFloat(v);if(isNaN(v))return MIN_BET;return Math.min(MAX_BET,Math.max(MIN_BET,v));}
 function fixBet(n){let el=document.getElementById("betAmt"+n);let v=clampBet(el.value);el.value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} ${CUR}</small>`;}
-function renderBets(){let h="";for(let i=0;i<8;i++){let n=names[Math.floor(Math.random()*names.length)];let bet=[200,400,1000,2000,4000,6000,10000,16000][Math.floor(Math.random()*8)];let x=Math.random()>0.5?(Math.random()*3+1).toFixed(2)+"x":"";let win=x?fmt(bet*parseFloat(x)):"";h+=`<div class="p-row"><img src="https://i.pravatar.cc/40?u=${n+i+Math.random()}"><span class="name">${n}</span><span class="bet">${fmt(bet)}</span><span class="x">${x}</span><span class="win">${win}</span></div>`;}document.getElementById("bets").innerHTML=h;}
+function renderBets(){let h="";for(let i=0;i<8;i++){let n=names[Math.floor(Math.random()*names.length)];let q=LIMITS.quick;let bet=q[Math.floor(Math.random()*q.length)];let x=Math.random()>0.5?(Math.random()*3+1).toFixed(2)+"x":"";let win=x?fmt(bet*parseFloat(x)):"";h+=`<div class="p-row"><img src="https://i.pravatar.cc/40?u=${n+i+Math.random()}"><span class="name">${n}</span><span class="bet">${fmt(bet)}</span><span class="x">${x}</span><span class="win">${win}</span></div>`;}document.getElementById("bets").innerHTML=h;}
 renderBets(); setInterval(renderBets,4000);
 function setMode(n,m){ mode[n]=m; document.getElementById("tabBet"+n).classList.toggle("on",m==='bet'); document.getElementById("tabAuto"+n).classList.toggle("on",m==='auto'); document.getElementById("tabAuto"+n).classList.toggle("autoTab",m==='auto'); document.getElementById("tabBet"+n).classList.remove("autoTab"); document.getElementById("autoBox"+n).classList.toggle("show",m==='auto'); if(!bets[n]) document.getElementById("betBtn"+n).innerHTML=`${m==='auto'?'Auto Bet':'Bet'}<br><small>${document.getElementById("betAmt"+n).value} ${CUR}</small>`; }
-function chg(n,d){let el=document.getElementById("betAmt"+n);let v=clampBet((parseFloat(el.value)||20)+d);el.value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} ${CUR}</small>`;}
+function chg(n,d){let el=document.getElementById("betAmt"+n);let step=LIMITS.step;let dir=d<0?-1:1;let v=clampBet((parseFloat(el.value)||LIMITS.def)+dir*step);el.value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} ${CUR}</small>`;}
 function setBet(n,v){v=clampBet(v);document.getElementById("betAmt"+n).value=v.toFixed(2);if(!bets[n])document.getElementById("betBtn"+n).innerHTML=`${mode[n]==='auto'?'Auto Bet':'Bet'}<br><small>${v.toFixed(2)} ${CUR}</small>`;}
 function doCashout(n){
 let b=bets[n];if(!b||b.cashed)return;b.cashed=true;
@@ -333,6 +394,7 @@ document.getElementById("betBtn"+n).classList.remove("cash");
 crashedAt=mult; crash(flyIv); return;
 }
 let win=b.amt*mult;
+if(win>LIMITS.maxWin) win=LIMITS.maxWin;
 balance+=win;
 s999_update(Math.round(win));
 totalWin+=win;
